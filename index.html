@@ -4,102 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hello from Melbourne</title>
-<meta name="description" content="The time and weather in Melbourne, right now, on a split-flap board.">
+<meta name="description" content="The time and weather in Melbourne, right now, on an old-school scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Big+Shoulders+Text:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Big+Shoulders+Text:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     /* The sky is set by the script from Melbourne's real light and cloud; these are the night fallback. */
     --sky-top: #0a1830;
     --sky-bottom: #24395e;
-    --board: #16181c;
-    --flap: #24272d;
-    --flap-seam: #0c0d10;
-    --letter: #f4e9cf;          /* warm enamel white, like a painted flap */
-    --amber: #ffb12b;           /* the indicator lamps */
-    --signal: #3fd3bf;          /* trackside signal teal */
+    --timber: #1e4a35;          /* painted scoreboard green */
+    --trim: #efe7d2;            /* white-painted trim and lettering */
+    --plate: #131313;           /* the black tin number plates */
+    --amber: #ffb12b;           /* indicator lamps and lit windows */
     --tower: #070c18;
-    --cell: clamp(1.15rem, 3.6vw, 2.4rem);
+    --tile: clamp(1.7rem, 4.2vw, 2.9rem);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
     font-family: "Big Shoulders Text", system-ui, sans-serif;
-    color: var(--letter);
+    color: var(--trim);
     background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%) fixed;
     transition: background 2s ease;
     min-height: 100vh;
     overflow-x: hidden;
   }
   #city, #rain { position: fixed; left: 0; width: 100%; pointer-events: none; }
-  #city { bottom: 0; height: 38vh; shape-rendering: crispEdges; }
+  #city { bottom: 0; height: 34vh; shape-rendering: crispEdges; }
   #rain { inset: 0; height: 100%; image-rendering: pixelated; }
   main {
     position: relative;
     min-height: 100vh;
     display: flex; flex-direction: column; justify-content: center;
-    gap: clamp(1.25rem, 3vw, 2.25rem);
+    gap: clamp(1.25rem, 3vw, 2rem);
     padding: clamp(1.25rem, 5vw, 4.5rem);
-    padding-bottom: 22vh;
+    padding-bottom: 20vh;
   }
   h1 {
     margin: 0;
     font-family: "Big Shoulders Display", sans-serif;
     font-weight: 900;
-    font-size: clamp(3rem, 11vw, 9.5rem);
+    font-size: clamp(3rem, 10vw, 8.5rem);
     line-height: 0.85;
-    letter-spacing: -0.01em;
     text-shadow: 0.05em 0.05em 0 var(--tower);
   }
 
-  /* The board: one housing, rows of flaps. */
+  /* The scoreboard: painted timber planks in a white frame, labels painted on, numbers hung as plates. */
   .board {
     align-self: start;
-    background: var(--board);
-    padding: clamp(0.8rem, 2vw, 1.4rem);
-    border-radius: 6px;
-    box-shadow: 0 0 0 3px #2b2f36, 0 20px 40px rgba(0, 0, 0, 0.45);
-    display: grid; gap: clamp(0.35rem, 0.9vw, 0.6rem);
     max-width: 100%;
+    padding: clamp(1rem, 2.4vw, 1.75rem);
+    background:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 72px),
+      linear-gradient(180deg, #24573f, var(--timber) 60%, #183c2b);
+    border: 6px solid var(--trim);
+    outline: 3px solid #0d2419;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
   }
-  .row { display: flex; align-items: center; gap: clamp(0.5rem, 1.4vw, 1rem); }
-  .lamp { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #3a2a10; flex: none; }
-  .lamp.on { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-  .flaps { display: flex; gap: 2px; }
-  .cell {
-    position: relative;
-    width: calc(var(--cell) * 0.72); height: var(--cell);
-    background: var(--flap);
-    border-radius: 3px;
+  .grid {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: clamp(0.5rem, 1.2vw, 0.8rem) clamp(0.9rem, 2vw, 1.5rem);
+  }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: auto auto auto auto; column-gap: 2.25rem; }
+    .grid .wide { grid-column: 2 / -1; }
+  }
+  .label {
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.7vw, 1.3rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tiles { display: flex; gap: 4px; }
+  .tile, .nameplate {
+    height: var(--tile);
     display: grid; place-items: center;
     font-family: "Big Shoulders Display", sans-serif;
-    font-weight: 800;
-    font-size: calc(var(--cell) * 0.78);
+    font-weight: 700;
     line-height: 1;
-    color: var(--letter);
-    overflow: hidden;
+    color: var(--trim);
+    /* four rivets, one in each corner */
+    background:
+      radial-gradient(circle at 5px 5px, #4b4b4b 1.4px, transparent 2px),
+      radial-gradient(circle at calc(100% - 5px) 5px, #4b4b4b 1.4px, transparent 2px),
+      radial-gradient(circle at 5px calc(100% - 5px), #4b4b4b 1.4px, transparent 2px),
+      radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #4b4b4b 1.4px, transparent 2px),
+      var(--plate);
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.06), 0 2px 0 rgba(0, 0, 0, 0.45);
   }
-  .cell::after {            /* the seam where the top and bottom flaps meet */
-    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--flap-seam);
-  }
-  .cell.flip { animation: flip 0.32s steps(4) both; }
-  .row.time .cell { --cell: clamp(2.6rem, 9vw, 6.5rem); }
-  .row.time .cell.small { font-size: calc(var(--cell) * 0.42); }
-  .accent .cell { color: var(--signal); }
-  @keyframes flip {
-    0%   { transform: scaleY(1); filter: brightness(1); }
-    50%  { transform: scaleY(0.08); filter: brightness(0.5); }
-    100% { transform: scaleY(1); filter: brightness(1); }
-  }
+  .tile { width: calc(var(--tile) * 0.78); font-size: calc(var(--tile) * 0.8); }
+  .tile.blank { background: transparent; box-shadow: none; }
+  .nameplate { padding: 0 0.8em; font-size: calc(var(--tile) * 0.62); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .big { --tile: clamp(3rem, 9vw, 6rem); }
+  .hung { animation: hang 0.45s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes hang { from { transform: translateY(-35%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .lamps { display: flex; gap: 1.5rem; margin-top: clamp(0.9rem, 2vw, 1.3rem); }
+  .lamps span { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .lamps span::before { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #3a2a10; border: 2px solid #0d2419; }
+  .lamps span.on::before { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 
   .footnote {
     margin: 0;
+    align-self: start;
     max-width: 60ch;
     font-size: clamp(0.95rem, 1.4vw, 1.15rem);
     line-height: 1.5;
-    color: rgba(244, 233, 207, 0.85);
-    align-self: start;
+    color: rgba(239, 231, 210, 0.88);
     background: rgba(7, 12, 24, 0.78);
     padding: 0.5rem 0.75rem;
     border-radius: 4px;
@@ -107,16 +122,17 @@
   a { color: inherit; text-underline-offset: 0.2em; }
   a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
 
-  /* Christmas (25 Nov to 6 Jan): the board strings up lights, and some flaps go red and green. */
-  #lights { display: none; height: 14px; gap: 10px; padding: 0 4px; }
+  /* Christmas (25 Nov to 6 Jan): lights strung along the top of the board, a red and green countdown. */
+  #lights { display: none; justify-content: space-between; margin: -0.4rem 0 1rem; }
   .christmas #lights { display: flex; }
-  .bulb { width: 8px; height: 12px; border-radius: 4px 4px 3px 3px; animation: twinkle 1.8s steps(2) infinite; }
-  .christmas .festive .cell { background: #7d1c17; }
-  .christmas .festive .cell:nth-child(odd) { background: #145a33; }
+  .bulb { width: 9px; height: 13px; border-radius: 5px 5px 3px 3px; animation: twinkle 1.8s steps(2) infinite; }
+  .xmas .tile:nth-child(odd) { background-color: #8a1f19; }
+  .xmas .tile:nth-child(even) { background-color: #145a33; }
+  .xmas .tile { background-blend-mode: normal; }
   @keyframes twinkle { 50% { opacity: 0.3; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .cell.flip, .bulb { animation: none; }
+    .hung, .bulb { animation: none; }
     body { transition: none; }
   }
 </style>
@@ -126,15 +142,20 @@
 <canvas id="rain" aria-hidden="true"></canvas>
 <main>
   <h1>Hello from Melbourne</h1>
-  <!-- The board is decoration for sighted readers; the sentence below says the same thing in words. -->
+  <!-- The board is decoration for sighted readers; the sentence below it says the same thing in words. -->
   <section class="board" aria-hidden="true">
     <div id="lights"></div>
-    <div class="row time"><span class="lamp on"></span><div class="flaps" id="row-time"></div></div>
-    <div class="row"><span class="lamp" id="lamp-now"></span><div class="flaps" id="row-now"></div></div>
-    <div class="row"><span class="lamp"></span><div class="flaps" id="row-feel"></div></div>
-    <div class="row"><span class="lamp"></span><div class="flaps" id="row-today"></div></div>
-    <div class="row"><span class="lamp"></span><div class="flaps" id="row-sun"></div></div>
-    <div class="row festive" id="xmas" hidden><span class="lamp on"></span><div class="flaps" id="row-xmas"></div></div>
+    <div class="grid">
+      <span class="label">Time</span><div class="tiles big wide" id="v-time"></div>
+      <span class="label">Temp</span><div class="tiles" id="v-temp"></div>
+      <span class="label">Sky</span><div class="tiles" id="v-sky"></div>
+      <span class="label">Feels like</span><div class="tiles" id="v-feel"></div>
+      <span class="label">Wind</span><div class="tiles" id="v-wind"></div>
+      <span class="label">Today</span><div class="tiles" id="v-range"></div>
+      <span class="label" id="l-sun">Sunset</span><div class="tiles" id="v-sun"></div>
+      <span class="label xmas-label" hidden>Sleeps to Xmas</span><div class="tiles xmas" id="v-xmas" hidden></div>
+    </div>
+    <div class="lamps"><span id="lamp-rain">Rain</span><span id="lamp-day">Day</span><span id="lamp-night">Night</span></div>
   </section>
   <p class="footnote" aria-live="polite"><span id="sentence">Checking the sky…</span> <span id="date"></span>. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
 </main>
@@ -148,22 +169,32 @@
   const clock = new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, hour: "numeric", minute: "2-digit", hour12: true });
   const day = new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, weekday: "long", day: "numeric", month: "long" });
   const short = (date) => clock.format(date).replace(" ", "").toLowerCase();
-  const WIDTH = 20;   // flaps per board row, like a real indicator board
+  const $ = (id) => document.getElementById(id);
 
-  // A row of flaps: only the letters that change flip, the rest stay put.
-  function setRow(id, text, width = WIDTH) {
-    const row = document.getElementById(id);
-    const chars = text.toUpperCase().padEnd(width).slice(0, width).split("");
-    while (row.children.length < width) row.append(Object.assign(document.createElement("span"), { className: "cell" }));
+  // Number plates: one tile per character; only a changed plate is taken down and hung again.
+  function setTiles(id, text) {
+    const row = $(id), chars = [...String(text).toUpperCase()];
+    while (row.children.length > chars.length) row.lastChild.remove();
+    while (row.children.length < chars.length) row.append(Object.assign(document.createElement("span"), { className: "tile" }));
     chars.forEach((ch, i) => {
-      const cell = row.children[i];
-      if (cell.textContent !== ch) {
-        cell.textContent = ch;
-        cell.classList.remove("flip"); void cell.offsetWidth; cell.classList.add("flip");
+      const tile = row.children[i];
+      if (tile.textContent !== ch) {
+        tile.textContent = ch;
+        tile.classList.toggle("blank", ch === " ");
+        tile.classList.remove("hung"); void tile.offsetWidth; tile.classList.add("hung");
       }
     });
   }
-  const line = (label, value) => label.padEnd(7) + value;
+  // Words go on one long name board, as a batter's name does.
+  function setPlate(id, text) {
+    const row = $(id);
+    let plate = row.firstChild;
+    if (!plate) { plate = Object.assign(document.createElement("span"), { className: "nameplate" }); row.append(plate); }
+    if (plate.textContent !== text) {
+      plate.textContent = text;
+      plate.classList.remove("hung"); void plate.offsetWidth; plate.classList.add("hung");
+    }
+  }
 
   // Seasons, by the Melbourne date. ?season=christmas (or =none) forces one for testing.
   const today = Object.fromEntries(new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, year: "numeric", month: "numeric", day: "numeric" })
@@ -179,14 +210,16 @@
   }
   if (isChristmas) {
     const sleeps = sleepsToChristmas();
-    document.getElementById("xmas").hidden = false;
-    setRow("row-xmas", sleeps > 1 ? line("XMAS", `${sleeps} SLEEPS`) : sleeps === 1 ? line("XMAS", "1 SLEEP") : sleeps === 0 ? "MERRY CHRISTMAS" : "HAPPY HOLIDAYS");
+    document.querySelector(".xmas-label").hidden = false;
+    $("v-xmas").hidden = false;
+    if (sleeps > 0) setTiles("v-xmas", sleeps);
+    else { document.querySelector(".xmas-label").textContent = sleeps === 0 ? "Merry Christmas" : "Happy holidays"; $("v-xmas").hidden = true; }
     const colours = ["#ff4b3e", "#38c46b", "#ffc93c", "#5aa9ff"];
-    document.getElementById("lights").innerHTML = Array.from({ length: 24 }, (_, i) =>
-      `<span class="bulb" style="background:${colours[i % 4]};box-shadow:0 0 6px ${colours[i % 4]};animation-delay:${-(i % 3) * 0.6}s"></span>`).join("");
+    $("lights").innerHTML = Array.from({ length: 22 }, (_, i) =>
+      `<span class="bulb" style="background:${colours[i % 4]};box-shadow:0 0 7px ${colours[i % 4]};animation-delay:${-(i % 3) * 0.6}s"></span>`).join("");
   }
 
-  // WMO weather codes, as words that fit "and ___".
+  // WMO weather codes in plain words.
   function describe(code) {
     if (code === 0) return "clear";
     if (code <= 2) return "partly cloudy";
@@ -216,17 +249,20 @@
   }
   function paintSky(now, sunrise, sunset, cloudShare) {
     const near = Math.min(Math.abs(now - sunrise), Math.abs(now - sunset)) < 50 * 60 * 1000;
-    const light = near ? "dusk" : (now > sunrise && now < sunset ? "day" : "night");
+    const isDay = now > sunrise && now < sunset;
+    const light = near ? "dusk" : (isDay ? "day" : "night");
     const grey = cloudShare * (light === "night" ? 0.3 : 0.7);
     const root = document.documentElement.style;
     root.setProperty("--sky-top", mix(SKIES[light][0], OVERCAST[0], grey));
     root.setProperty("--sky-bottom", mix(SKIES[light][1], OVERCAST[1], grey));
+    $("lamp-day").classList.toggle("on", isDay);
+    $("lamp-night").classList.toggle("on", !isDay);
     city.lights(light !== "day");
   }
 
   // A pixel skyline, invented: blocky towers on a coarse grid, windows that switch on and off.
   const city = (() => {
-    const svg = document.getElementById("city");
+    const svg = $("city");
     const PX = 8, W = 1600, H = 480;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     let seed = 11;
@@ -258,14 +294,8 @@
 
   function tick() {
     const now = new Date();
-    const [hm, ampm] = clock.format(now).split(" ");
-    setRow("row-time", hm.padStart(5), 5);
-    document.getElementById("date").textContent = day.format(now);
-    const suffix = document.getElementById("row-time");
-    let tag = suffix.nextElementSibling;
-    if (!tag) { tag = document.createElement("div"); tag.className = "flaps"; tag.id = "row-ampm"; suffix.after(tag); }
-    setRow("row-ampm", ampm.toUpperCase(), 2);
-    tag.querySelectorAll(".cell").forEach((c) => c.classList.add("small"));
+    setTiles("v-time", clock.format(now).replace(" ", "").toUpperCase());
+    $("date").textContent = day.format(now);
   }
 
   async function loadWeather() {
@@ -275,27 +305,30 @@
       // Open-Meteo times are Melbourne local without an offset; take off the offset it reports.
       const at = (local) => new Date(Date.parse(local + "Z") - data.utc_offset_seconds * 1000);
       const sunrise = at(d.sunrise[0]), sunset = at(d.sunset[0]), now = new Date();
-      const temp = Math.round(c.temperature_2m), words = describe(c.weather_code);
-      setRow("row-now", line("NOW", `${temp}° ${words}`));
-      setRow("row-feel", line("FEELS", `${Math.round(c.apparent_temperature)}° ${compass(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)}KMH`));
-      setRow("row-today", line("TODAY", `${Math.round(d.temperature_2m_min[0])}° TO ${Math.round(d.temperature_2m_max[0])}°`));
-      const sunLine = now < sunrise ? line("SUNUP", short(sunrise)) : line("SUNSET", short(sunset));
-      setRow("row-sun", sunLine);
-      document.getElementById("lamp-now").classList.toggle("on", isWet(c.weather_code));
-      document.getElementById("sentence").textContent =
-        `It's ${short(now)} in Melbourne, ${temp}° and ${words}. Feels like ${Math.round(c.apparent_temperature)}°.`
+      const temp = Math.round(c.temperature_2m), feels = Math.round(c.apparent_temperature), words = describe(c.weather_code);
+      setTiles("v-temp", `${temp}°`);
+      setPlate("v-sky", words);
+      setTiles("v-feel", `${feels}°`);
+      setPlate("v-wind", `${compass(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)} km/h`);
+      setTiles("v-range", `${Math.round(d.temperature_2m_min[0])}-${Math.round(d.temperature_2m_max[0])}`);
+      const beforeSunrise = now < sunrise;
+      $("l-sun").textContent = beforeSunrise ? "Sunrise" : "Sunset";
+      setTiles("v-sun", short(beforeSunrise ? sunrise : sunset).replace(/[ap]m$/, ""));
+      $("lamp-rain").classList.toggle("on", isWet(c.weather_code));
+      $("sentence").textContent =
+        `It's ${short(now)} in Melbourne, ${temp}° and ${words}. Feels like ${feels}°.`
         + (isChristmas && sleepsToChristmas() > 0 ? ` ${sleepsToChristmas()} sleeps till Christmas.` : "");
       paintSky(now, sunrise, sunset, c.cloud_cover / 100);
       rain.set(isWet(c.weather_code) ? Math.min(1, 0.35 + c.precipitation / 4) : 0, c.wind_speed_10m);
     } catch {
-      setRow("row-now", line("NOW", "NO SIGNAL"));
-      document.getElementById("sentence").textContent = "The weather didn't load. The time is still right.";
+      setPlate("v-sky", "no signal");
+      $("sentence").textContent = "The weather didn't load. The time is still right.";
     }
   }
 
   // Rain as short pixel streaks: only when it is really raining, never for people who ask for less motion.
   const rain = (() => {
-    const canvas = document.getElementById("rain"), ctx = canvas.getContext("2d");
+    const canvas = $("rain"), ctx = canvas.getContext("2d");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const P = 3;   // draw on a coarse grid, then scale up, for the pixel look
     let drops = [], slant = 0, running = false;
@@ -328,7 +361,9 @@
   // For testing the looks: ?rain forces rain, ?season=christmas forces Christmas.
   tick();
   setInterval(tick, 1000);
-  loadWeather().then(() => { if (location.search.includes("rain")) rain.set(0.8, 20); });
+  loadWeather().then(() => {
+    if (location.search.includes("rain")) { rain.set(0.8, 20); $("lamp-rain").classList.add("on"); }
+  });
   setInterval(loadWeather, 10 * 60 * 1000);
 </script>
 </body>
