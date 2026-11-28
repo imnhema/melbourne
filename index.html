@@ -4,30 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hello from Melbourne</title>
+<meta name="description" content="The time and weather in Melbourne, right now.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Creepster&display=swap" rel="stylesheet">
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111; color: #eee; padding: 1.5rem; box-sizing: border-box; }
-  main { text-align: center; max-width: 40rem; }
-  h1 { font-size: clamp(1.75rem, 6vw, 3rem); font-weight: 500; line-height: 1.3; margin: 0 0 1rem; }
-  #date { color: #aaa; font-size: 1.1rem; }
-  small { display: block; margin-top: 2rem; color: #666; }
-  a { color: #888; }
+  :root {
+    /* The sky is set by the script from Melbourne's real light and cloud; these are the night fallback. */
+    --sky-top: #160c2b;
+    --sky-bottom: #3d2a5c;
+    --slime: #a6f04b;
+    --bone: #efe9d8;
+    --bone-soft: rgba(239, 233, 216, 0.74);
+    --streetlight: #f5b84c;
+    --tower: #0a0614;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    color: var(--bone);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+    transition: background 2s ease;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #city, #rain { position: fixed; left: 0; width: 100%; pointer-events: none; }
+  #city { bottom: 0; height: 46vh; }
+  #rain { inset: 0; height: 100%; }
+  .fog {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 30vh; pointer-events: none;
+    background: linear-gradient(0deg, rgba(166, 240, 75, 0.16), rgba(166, 240, 75, 0));
+  }
+  main {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    padding: clamp(1.5rem, 5vw, 4.5rem);
+    gap: 1.5rem;
+  }
+  h1 {
+    align-self: end;
+    margin: 0;
+    font-family: "Creepster", "Bricolage Grotesque", cursive;
+    font-weight: 400;
+    font-size: clamp(3.5rem, 13vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--slime);
+    text-shadow: 0 0 0.25em rgba(166, 240, 75, 0.45), 0.04em 0.06em 0 var(--tower);
+    animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both;
+  }
+  h1 span { display: inline-block; }
+  /* Goosebumps for real: when it feels colder than 12°, the letters shiver. */
+  .cold h1 span { animation: shiver 0.18s steps(2) infinite; }
+  .cold h1 span:nth-child(3n) { animation-delay: -0.05s; }
+  .cold h1 span:nth-child(3n+1) { animation-delay: -0.11s; }
+  .now {
+    margin: 0;
+    max-width: 22ch;
+    font-size: clamp(1.75rem, 4.6vw, 3.75rem);
+    font-variation-settings: "opsz" 96;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  #time { font-variant-numeric: tabular-nums; color: var(--streetlight); }
+  .facts {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end;
+    gap: 0.75rem 3rem;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--bone-soft);
+  }
+  .facts p { margin: 0; max-width: 60ch; }
+  .facts small { font-size: 0.85rem; opacity: 0.75; }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--slime); outline-offset: 3px; border-radius: 2px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(0.3em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes shiver { 0% { transform: translate(0, 0); } 50% { transform: translate(0.015em, -0.02em) rotate(0.6deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    h1, .cold h1 span { animation: none; }
+    body { transition: none; }
+  }
 </style>
 </head>
 <body>
+<svg id="city" aria-hidden="true" preserveAspectRatio="none"></svg>
+<div class="fog" aria-hidden="true"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
 <main>
-  <h1>Hello from Melbourne. It's currently <span id="time">…</span><span id="weather"></span>.</h1>
-  <div id="date"></div>
-  <small>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, refreshed every 10 minutes</small>
+  <h1 id="hello" aria-label="Hello from Melbourne">Hello from Melbourne</h1>
+  <p class="now" aria-live="polite">It's <span id="time">…</span><span id="weather"></span>.</p>
+  <div class="facts">
+    <p id="details">Checking the sky…</p>
+    <small><span id="date"></span>. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>.</small>
+  </div>
 </main>
 <script>
-  // The visitor's browser does the work: Intl gives Melbourne time (daylight saving included),
-  // and Open-Meteo gives the weather with no key and no cost.
+  // Everything runs in the visitor's browser: Intl gives Melbourne time (daylight saving included),
+  // Open-Meteo gives the weather for free with no key.
   const ZONE = "Australia/Melbourne";
-  const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=-37.81&longitude=144.96&current=temperature_2m,weather_code&timezone=Australia%2FMelbourne";
-  const timeFormat = new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, hour: "numeric", minute: "2-digit", hour12: true });
-  const dateFormat = new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=-37.81&longitude=144.96"
+    + "&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation"
+    + "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Australia%2FMelbourne&forecast_days=1";
+  const clock = new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, hour: "numeric", minute: "2-digit", hour12: true });
+  const day = new Intl.DateTimeFormat("en-AU", { timeZone: ZONE, weekday: "long", day: "numeric", month: "long" });
+  const short = (date) => clock.format(date).replace(" ", "").toLowerCase();
 
-  // WMO weather codes (Open-Meteo docs) as words that fit "and ___".
+  // Split the headline into letters so each one can shiver on its own.
+  const hello = document.getElementById("hello");
+  hello.innerHTML = [...hello.textContent].map((ch) => ch === " " ? " " : `<span aria-hidden="true">${ch}</span>`).join("");
+
+  // WMO weather codes, as words that fit "and ___".
   function describe(code) {
     if (code === 0) return "clear";
     if (code <= 2) return "partly cloudy";
@@ -36,31 +127,133 @@
     if (code <= 57) return "drizzling";
     if (code <= 67) return "raining";
     if (code <= 77) return "snowing";
-    if (code <= 82) return "showery";
+    if (code <= 82) return "pouring";
     if (code <= 86) return "snowing";
-    return "stormy";
+    return "storming";
   }
+  const isWet = (code) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+  const compass = (deg) => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(deg / 45) % 8];
+
+  // The sky, in a haunted key: night, dusk or day by the real sun, greyed by the real cloud.
+  const SKIES = {
+    night: ["#160c2b", "#3d2a5c"],
+    dusk:  ["#24124a", "#c2593f"],
+    day:   ["#3c4f7a", "#9db3a0"],
+  };
+  const OVERCAST = ["#2e2a3a", "#6b6878"];
+  function mix(a, b, t) {
+    const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
+    const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
+    return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  }
+  function paintSky(now, sunrise, sunset, cloudShare) {
+    const near = Math.min(Math.abs(now - sunrise), Math.abs(now - sunset)) < 50 * 60 * 1000;
+    const light = near ? "dusk" : (now > sunrise && now < sunset ? "day" : "night");
+    const grey = cloudShare * (light === "night" ? 0.3 : 0.7);
+    const root = document.documentElement.style;
+    root.setProperty("--sky-top", mix(SKIES[light][0], OVERCAST[0], grey));
+    root.setProperty("--sky-bottom", mix(SKIES[light][1], OVERCAST[1], grey));
+    city.lights(light !== "day");
+  }
+
+  // An invented skyline: towers with windows that flicker on and off, the odd one left burning all night.
+  const city = (() => {
+    const svg = document.getElementById("city");
+    const W = 1600, H = 600;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let parts = [], windows = [];
+    for (let x = -20; x < W; ) {
+      const w = 60 + rand() * 110, h = 140 + rand() * 380, top = H - h;
+      parts.push(`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="var(--tower)"/>`);
+      if (rand() > 0.7) parts.push(`<rect x="${x + w / 2 - 2}" y="${top - 40 - rand() * 40}" width="4" height="80" fill="var(--tower)"/>`);
+      for (let wy = top + 18; wy < H - 20; wy += 22) {
+        for (let wx = x + 10; wx < x + w - 14; wx += 16) {
+          if (rand() > 0.55) windows.push(`<rect class="win" x="${wx}" y="${wy}" width="7" height="10"/>`);
+        }
+      }
+      x += w + rand() * 6;
+    }
+    svg.innerHTML = `<style>.win{fill:var(--streetlight);opacity:0;transition:opacity .6s}.win.on{opacity:.8}</style>`
+      + parts.join("") + windows.join("");
+    const wins = [...svg.querySelectorAll(".win")];
+    let lit = true;
+    function flicker() {
+      for (let i = 0; i < 6; i++) wins[Math.floor(Math.random() * wins.length)].classList.toggle("on", lit && Math.random() > 0.4);
+    }
+    wins.forEach((w) => w.classList.toggle("on", Math.random() > 0.5));
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(flicker, 700);
+    return { lights(on) { lit = on; if (!on) wins.forEach((w) => w.classList.remove("on")); } };
+  })();
 
   function tick() {
     const now = new Date();
-    document.getElementById("time").textContent = timeFormat.format(now).replace(" ", "").toLowerCase();
-    document.getElementById("date").textContent = dateFormat.format(now);
+    document.getElementById("time").textContent = short(now);
+    document.getElementById("date").textContent = day.format(now);
   }
 
   async function loadWeather() {
     try {
-      const reply = await fetch(WEATHER_URL);
-      const current = (await reply.json()).current;
-      const degrees = Math.round(current.temperature_2m);
-      document.getElementById("weather").textContent = ` and ${degrees}° and ${describe(current.weather_code)}`;
+      const data = await (await fetch(WEATHER_URL)).json();
+      const c = data.current, d = data.daily;
+      // Open-Meteo times are Melbourne local without an offset; take off the offset it reports.
+      const at = (local) => new Date(Date.parse(local + "Z") - data.utc_offset_seconds * 1000);
+      const sunrise = at(d.sunrise[0]), sunset = at(d.sunset[0]), now = new Date();
+      document.getElementById("weather").textContent = `, ${Math.round(c.temperature_2m)}° and ${describe(c.weather_code)}`;
+      const sun = now < sunrise ? `Sunrise at ${short(sunrise)}`
+        : now < sunset ? `Sunset at ${short(sunset)}` : `The sun went down at ${short(sunset)}`;
+      document.getElementById("details").textContent =
+        `Feels like ${Math.round(c.apparent_temperature)}°. Wind ${Math.round(c.wind_speed_10m)} km/h from the ${compass(c.wind_direction_10m)}. `
+        + `Today ${Math.round(d.temperature_2m_min[0])}° to ${Math.round(d.temperature_2m_max[0])}°. ${sun}.`;
+      document.body.classList.toggle("cold", c.apparent_temperature < 12 || location.search.includes("cold"));
+      paintSky(now, sunrise, sunset, c.cloud_cover / 100);
+      rain.set(isWet(c.weather_code) ? Math.min(1, 0.35 + c.precipitation / 4) : 0, c.wind_speed_10m);
     } catch {
-      document.getElementById("weather").textContent = "";  // no weather: the sentence still reads
+      document.getElementById("weather").textContent = "";
+      document.getElementById("details").textContent = "The weather didn't load. The time is still right.";
     }
   }
 
+  // Rain: only when it is really raining, and never for people who ask for less motion.
+  const rain = (() => {
+    const canvas = document.getElementById("rain"), ctx = canvas.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let drops = [], slant = 0, running = false;
+    function size() { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio; }
+    function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(200, 230, 190, 0.35)";
+      ctx.lineWidth = devicePixelRatio;
+      ctx.beginPath();
+      for (const p of drops) {
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + slant * p.len, p.y + p.len);
+        p.y += p.speed; p.x += slant * p.speed;
+        if (p.y > canvas.height) { p.y = -p.len; p.x = Math.random() * canvas.width; }
+      }
+      ctx.stroke();
+      if (running) requestAnimationFrame(frame);
+    }
+    addEventListener("resize", size);
+    size();
+    return {
+      set(amount, windKmh) {
+        if (still || amount === 0) { running = false; drops = []; ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+        slant = Math.min(0.5, windKmh / 80);
+        drops = Array.from({ length: Math.round(amount * 260) }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          len: (10 + Math.random() * 18) * devicePixelRatio, speed: (9 + Math.random() * 9) * devicePixelRatio,
+        }));
+        if (!running) { running = true; requestAnimationFrame(frame); }
+      },
+    };
+  })();
+
+  // For testing the looks: ?rain forces rain, ?cold forces the shiver.
   tick();
   setInterval(tick, 1000);
-  loadWeather();
+  loadWeather().then(() => { if (location.search.includes("rain")) rain.set(0.8, 20); });
   setInterval(loadWeather, 10 * 60 * 1000);
 </script>
 </body>
